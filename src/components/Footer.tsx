@@ -1,9 +1,11 @@
 import { ArrowUp } from 'lucide-react'
 import { PROFILE } from '../data/portfolio'
+import { ChamferButton } from './Chamfer'
+import { jumpToTopCleanly } from '../utils/scrollGuard'
 
 export function Footer() {
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    jumpToTopCleanly()
   }
 
   return (
@@ -18,14 +20,16 @@ export function Footer() {
           </div>
         </div>
 
-        <button
+        <ChamferButton
           type="button"
           onClick={scrollToTop}
-          className="chamfer-btn font-mono-hud group inline-flex cursor-pointer items-center gap-2 border border-white/15 bg-white/[0.04] px-4 py-2 text-[10px] font-semibold tracking-[0.2em] text-[#CBD5E1] transition-all duration-200 hover:border-[#F2B749] hover:text-[#F2B749]"
+          tone="neutral"
+          className="group"
+          innerClassName="font-mono-hud gap-2 px-4 py-2 text-[10px] font-semibold tracking-[0.2em] text-[#CBD5E1] group-hover:text-[#F2B749]"
         >
           BACK TO TOP
           <ArrowUp className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5" />
-        </button>
+        </ChamferButton>
       </div>
     </footer>
   )

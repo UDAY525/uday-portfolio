@@ -12,8 +12,10 @@ import {
   MapPin,
   ArrowUpRight,
 } from 'lucide-react'
+import { SiLeetcode } from 'react-icons/si'
 import { PROFILE } from '../data/portfolio'
 import { ArmorCard } from './ArmorCard'
+import { ChamferButton, ChamferPill, ChamferBox } from './Chamfer'
 
 export function ContactComms() {
   const ref = useRef<HTMLDivElement>(null)
@@ -29,8 +31,7 @@ export function ContactComms() {
     offset: ['start end', 'end end'],
   })
 
-  const ringScale = useTransform(scrollYProgress, [0, 1], [0.85, 1.12])
-  const ringRotate = useTransform(scrollYProgress, [0, 1], [0, 90])
+  const auraY = useTransform(scrollYProgress, [0, 1], ['-12%', '12%'])
 
   const copyEmail = async () => {
     try {
@@ -68,17 +69,15 @@ export function ContactComms() {
       ref={ref}
       className="relative overflow-hidden py-24 md:py-32"
     >
-      {/* Parallax Arc Reactor Comms Ring */}
+      {/* Calm ambient parallax backdrop (no distracting spinning rings) */}
       <motion.div
         aria-hidden
-        style={{ scale: ringScale, rotate: ringRotate }}
-        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-18"
+        style={{ y: auraY }}
+        className="pointer-events-none absolute inset-0"
       >
-        <svg viewBox="0 0 600 600" className="h-[680px] w-[680px]">
-          <circle cx="300" cy="300" r="280" fill="none" stroke="#3CE8FF" strokeWidth="1" strokeDasharray="12 18" />
-          <circle cx="300" cy="300" r="220" fill="none" stroke="#F2B749" strokeWidth="1" strokeDasharray="50 24" />
-          <circle cx="300" cy="300" r="150" fill="none" stroke="#E11D38" strokeWidth="1.2" strokeDasharray="6 14" />
-        </svg>
+        <div className="hud-grid-bg absolute inset-[-10%] opacity-30" />
+        <div className="absolute top-1/2 left-1/2 h-[540px] w-[540px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#3CE8FF]/8 blur-[150px]" />
+        <div className="absolute right-0 bottom-0 h-[360px] w-[360px] rounded-full bg-[#E11D38]/8 blur-[140px]" />
       </motion.div>
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6">
@@ -90,9 +89,9 @@ export function ContactComms() {
           transition={{ duration: 0.5 }}
           className="mb-14 flex flex-col items-start md:items-center md:text-center"
         >
-          <span className="chamfer-pill font-mono-hud border border-[#3CE8FF]/45 bg-[#3CE8FF]/10 px-4 py-1.5 text-[11px] font-medium tracking-[0.22em] text-[#3CE8FF]">
+          <ChamferPill tone="cyan" innerClassName="text-[#3CE8FF]">
             05 // OPEN CHANNEL
-          </span>
+          </ChamferPill>
           <h2 className="font-display mt-5 text-4xl font-bold tracking-[0.04em] text-white uppercase sm:text-5xl md:text-6xl">
             Drop Me a{' '}
             <span className="bg-gradient-to-r from-[#E11D38] via-[#F2B749] to-[#3CE8FF] bg-clip-text text-transparent">
@@ -119,8 +118,14 @@ export function ContactComms() {
                   {PROFILE.currentRole} · {PROFILE.currentCompany}
                 </div>
 
-                {/* Email Copy / Launch Box */}
-                <div className="chamfer-sm mt-6 border border-white/10 bg-[#070A10] p-4">
+                {/* Email Copy / Launch Box with unbroken chamfered border */}
+                <ChamferBox
+                  shape="sm"
+                  tone="subtle"
+                  className="mt-6"
+                  style={{ '--cb-bg': '#070A10', '--cb-border': 'rgba(255,255,255,0.12)' } as React.CSSProperties}
+                  innerClassName="p-4"
+                >
                   <div className="font-mono-hud text-[10px] tracking-[0.18em] text-[#8B95A9]">
                     EMAIL ADDRESS
                   </div>
@@ -138,10 +143,11 @@ export function ContactComms() {
                       <Mail className="h-3.5 w-3.5" />
                       OPEN MAIL APP
                     </a>
-                    <button
+                    <ChamferButton
                       type="button"
                       onClick={copyEmail}
-                      className="chamfer-btn font-mono-hud inline-flex cursor-pointer items-center gap-1.5 border border-white/15 bg-white/[0.04] px-3.5 py-2 text-[10px] font-semibold tracking-[0.16em] text-[#CBD5E1] transition-all hover:border-[#F2B749] hover:text-[#F2B749]"
+                      tone="neutral"
+                      innerClassName="font-mono-hud gap-1.5 px-3.5 py-2 text-[10px] font-semibold tracking-[0.16em] text-[#CBD5E1] hover:text-[#F2B749]"
                     >
                       {copied ? (
                         <>
@@ -154,9 +160,9 @@ export function ContactComms() {
                           COPY EMAIL
                         </>
                       )}
-                    </button>
+                    </ChamferButton>
                   </div>
-                </div>
+                </ChamferBox>
 
                 {/* Secondary info */}
                 <div className="mt-5 space-y-3 text-sm text-[#A9B4C7]">
@@ -175,17 +181,17 @@ export function ContactComms() {
               </div>
             </ArmorCard>
 
-            {/* Social / Profile Links */}
-            <div className="grid grid-cols-3 gap-3">
+            {/* Social / Profile Links (GitHub, LinkedIn, LeetCode, Resume) */}
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
               <a
                 href={PROFILE.github}
                 target="_blank"
                 rel="noreferrer"
-                className="chamfer-md group block bg-white/12 p-[1px] transition-all duration-300 hover:-translate-y-1 hover:bg-[#F2B749]/70 hover:shadow-[0_0_25px_rgba(242,183,73,0.22)]"
+                className="chamfer-md group block bg-white/14 p-[1px] transition-all duration-300 hover:-translate-y-1 hover:bg-[#F2B749]/80 hover:shadow-[0_0_25px_rgba(242,183,73,0.22)]"
               >
-                <div className="chamfer-md flex flex-col items-center justify-center gap-2 bg-[#0C1018]/95 p-4 text-center backdrop-blur-md">
+                <div className="chamfer-md-inner flex flex-col items-center justify-center gap-2 bg-[#0C1018]/98 p-3.5 text-center">
                   <Github className="h-5 w-5 text-[#CBD5E1] transition-colors group-hover:text-[#F2B749]" />
-                  <span className="font-mono-hud inline-flex items-center gap-0.5 text-[10px] tracking-[0.16em] text-[#9AA5B8] group-hover:text-white">
+                  <span className="font-mono-hud inline-flex items-center gap-0.5 text-[9.5px] tracking-[0.14em] text-[#9AA5B8] group-hover:text-white">
                     GITHUB <ArrowUpRight className="h-3 w-3" />
                   </span>
                 </div>
@@ -194,12 +200,25 @@ export function ContactComms() {
                 href={PROFILE.linkedin}
                 target="_blank"
                 rel="noreferrer"
-                className="chamfer-md group block bg-white/12 p-[1px] transition-all duration-300 hover:-translate-y-1 hover:bg-[#3CE8FF]/70 hover:shadow-[0_0_25px_rgba(60,232,255,0.22)]"
+                className="chamfer-md group block bg-white/14 p-[1px] transition-all duration-300 hover:-translate-y-1 hover:bg-[#3CE8FF]/80 hover:shadow-[0_0_25px_rgba(60,232,255,0.22)]"
               >
-                <div className="chamfer-md flex flex-col items-center justify-center gap-2 bg-[#0C1018]/95 p-4 text-center backdrop-blur-md">
+                <div className="chamfer-md-inner flex flex-col items-center justify-center gap-2 bg-[#0C1018]/98 p-3.5 text-center">
                   <Linkedin className="h-5 w-5 text-[#CBD5E1] transition-colors group-hover:text-[#3CE8FF]" />
-                  <span className="font-mono-hud inline-flex items-center gap-0.5 text-[10px] tracking-[0.16em] text-[#9AA5B8] group-hover:text-white">
+                  <span className="font-mono-hud inline-flex items-center gap-0.5 text-[9.5px] tracking-[0.14em] text-[#9AA5B8] group-hover:text-white">
                     LINKEDIN <ArrowUpRight className="h-3 w-3" />
+                  </span>
+                </div>
+              </a>
+              <a
+                href={PROFILE.leetcode}
+                target="_blank"
+                rel="noreferrer"
+                className="chamfer-md group block bg-white/14 p-[1px] transition-all duration-300 hover:-translate-y-1 hover:bg-[#FFA116]/90 hover:shadow-[0_0_25px_rgba(255,161,22,0.26)]"
+              >
+                <div className="chamfer-md-inner flex flex-col items-center justify-center gap-2 bg-[#0C1018]/98 p-3.5 text-center">
+                  <SiLeetcode className="h-5 w-5 text-[#FFA116] transition-transform group-hover:scale-110" />
+                  <span className="font-mono-hud inline-flex items-center gap-0.5 text-[9.5px] tracking-[0.14em] text-[#9AA5B8] group-hover:text-white">
+                    LEETCODE <ArrowUpRight className="h-3 w-3" />
                   </span>
                 </div>
               </a>
@@ -207,11 +226,11 @@ export function ContactComms() {
                 href={PROFILE.resume}
                 target="_blank"
                 rel="noreferrer"
-                className="chamfer-md group block bg-white/12 p-[1px] transition-all duration-300 hover:-translate-y-1 hover:bg-[#E11D38]/75 hover:shadow-[0_0_25px_rgba(225,29,56,0.24)]"
+                className="chamfer-md group block bg-white/14 p-[1px] transition-all duration-300 hover:-translate-y-1 hover:bg-[#E11D38]/85 hover:shadow-[0_0_25px_rgba(225,29,56,0.24)]"
               >
-                <div className="chamfer-md flex flex-col items-center justify-center gap-2 bg-[#0C1018]/95 p-4 text-center backdrop-blur-md">
+                <div className="chamfer-md-inner flex flex-col items-center justify-center gap-2 bg-[#0C1018]/98 p-3.5 text-center">
                   <FileText className="h-5 w-5 text-[#CBD5E1] transition-colors group-hover:text-[#FF5C72]" />
-                  <span className="font-mono-hud inline-flex items-center gap-0.5 text-[10px] tracking-[0.16em] text-[#9AA5B8] group-hover:text-white">
+                  <span className="font-mono-hud inline-flex items-center gap-0.5 text-[9.5px] tracking-[0.14em] text-[#9AA5B8] group-hover:text-white">
                     RESUME <ArrowUpRight className="h-3 w-3" />
                   </span>
                 </div>
@@ -243,25 +262,29 @@ export function ContactComms() {
                       <label className="font-mono-hud mb-1.5 block text-[10px] tracking-[0.18em] text-[#9AA5B8]">
                         YOUR NAME
                       </label>
-                      <input
-                        type="text"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        placeholder="Tony Stark"
-                        className="chamfer-sm w-full border border-white/12 bg-[#070A10]/90 px-4 py-3 text-sm text-white placeholder-[#525D73] transition-colors outline-none focus:border-[#3CE8FF]"
-                      />
+                      <div className="chamfer-sm bg-white/14 p-[1px] transition-colors focus-within:bg-[#3CE8FF]">
+                        <input
+                          type="text"
+                          value={name}
+                          onChange={(e) => setName(e.target.value)}
+                          placeholder="Tony Stark"
+                          className="chamfer-sm-inner w-full bg-[#070A10] px-4 py-3 text-sm text-white placeholder-[#525D73] outline-none"
+                        />
+                      </div>
                     </div>
                     <div>
                       <label className="font-mono-hud mb-1.5 block text-[10px] tracking-[0.18em] text-[#9AA5B8]">
                         YOUR EMAIL
                       </label>
-                      <input
-                        type="email"
-                        value={senderEmail}
-                        onChange={(e) => setSenderEmail(e.target.value)}
-                        placeholder="you@company.com"
-                        className="chamfer-sm w-full border border-white/12 bg-[#070A10]/90 px-4 py-3 text-sm text-white placeholder-[#525D73] transition-colors outline-none focus:border-[#3CE8FF]"
-                      />
+                      <div className="chamfer-sm bg-white/14 p-[1px] transition-colors focus-within:bg-[#3CE8FF]">
+                        <input
+                          type="email"
+                          value={senderEmail}
+                          onChange={(e) => setSenderEmail(e.target.value)}
+                          placeholder="you@company.com"
+                          className="chamfer-sm-inner w-full bg-[#070A10] px-4 py-3 text-sm text-white placeholder-[#525D73] outline-none"
+                        />
+                      </div>
                     </div>
                   </div>
 
@@ -269,26 +292,30 @@ export function ContactComms() {
                     <label className="font-mono-hud mb-1.5 block text-[10px] tracking-[0.18em] text-[#9AA5B8]">
                       SUBJECT
                     </label>
-                    <input
-                      type="text"
-                      value={subject}
-                      onChange={(e) => setSubject(e.target.value)}
-                      placeholder="Full-Stack Role / Collaboration"
-                      className="chamfer-sm w-full border border-white/12 bg-[#070A10]/90 px-4 py-3 text-sm text-white placeholder-[#525D73] transition-colors outline-none focus:border-[#F2B749]"
-                    />
+                    <div className="chamfer-sm bg-white/14 p-[1px] transition-colors focus-within:bg-[#F2B749]">
+                      <input
+                        type="text"
+                        value={subject}
+                        onChange={(e) => setSubject(e.target.value)}
+                        placeholder="Full-Stack Role / Collaboration"
+                        className="chamfer-sm-inner w-full bg-[#070A10] px-4 py-3 text-sm text-white placeholder-[#525D73] outline-none"
+                      />
+                    </div>
                   </div>
 
                   <div className="mt-4">
                     <label className="font-mono-hud mb-1.5 block text-[10px] tracking-[0.18em] text-[#9AA5B8]">
                       MESSAGE
                     </label>
-                    <textarea
-                      rows={5}
-                      value={message}
-                      onChange={(e) => setMessage(e.target.value)}
-                      placeholder="Hey Uday, I saw your portfolio and wanted to chat about..."
-                      className="chamfer-sm w-full resize-none border border-white/12 bg-[#070A10]/90 px-4 py-3 text-sm text-white placeholder-[#525D73] transition-colors outline-none focus:border-[#E11D38]"
-                    />
+                    <div className="chamfer-sm bg-white/14 p-[1px] transition-colors focus-within:bg-[#E11D38]">
+                      <textarea
+                        rows={5}
+                        value={message}
+                        onChange={(e) => setMessage(e.target.value)}
+                        placeholder="Hey Uday, I saw your portfolio and wanted to chat about..."
+                        className="chamfer-sm-inner block w-full resize-none bg-[#070A10] px-4 py-3 text-sm text-white placeholder-[#525D73] outline-none"
+                      />
+                    </div>
                   </div>
                 </div>
 

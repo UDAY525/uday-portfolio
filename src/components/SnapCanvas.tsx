@@ -3,7 +3,6 @@ import { useEffect, useRef } from 'react'
 interface SnapCanvasProps {
   snapTrigger: number
   accent: 'gold' | 'cyan' | 'crimson'
-  side: 'left' | 'right' | 'both'
 }
 
 interface Particle {
@@ -36,10 +35,10 @@ const PALETTES = {
 }
 
 /**
- * Ambient embers + explosive shockwave burst canvas triggered whenever
- * an Iron Man gauntlet snaps on scroll threshold crossing or click.
+ * Ambient embers + explosive shockwave burst canvas originating from
+ * Tony Stark's snapping Infinity Gauntlet on the right side of the hero.
  */
-export function SnapCanvas({ snapTrigger, accent, side }: SnapCanvasProps) {
+export function SnapCanvas({ snapTrigger, accent }: SnapCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const particlesRef = useRef<Particle[]>([])
   const ringsRef = useRef<ShockRing[]>([])
@@ -61,10 +60,9 @@ export function SnapCanvas({ snapTrigger, accent, side }: SnapCanvasProps) {
     resize()
     window.addEventListener('resize', resize)
 
-    // Seed ambient floating titanium embers
     if (ambientRef.current.length === 0) {
       const colors = ['#F2B749', '#3CE8FF', '#E11D38', '#FFFFFF']
-      for (let i = 0; i < 42; i++) {
+      for (let i = 0; i < 40; i++) {
         ambientRef.current.push({
           x: Math.random() * window.innerWidth,
           y: Math.random() * window.innerHeight,
@@ -82,7 +80,7 @@ export function SnapCanvas({ snapTrigger, accent, side }: SnapCanvasProps) {
       const h = window.innerHeight
       ctx.clearRect(0, 0, w, h)
 
-      // Ambient embers drifting upward
+      // Ambient embers
       for (const a of ambientRef.current) {
         a.y -= a.speed
         a.x += Math.sin(a.y * 0.01) * 0.25
@@ -124,7 +122,7 @@ export function SnapCanvas({ snapTrigger, accent, side }: SnapCanvasProps) {
         }
       }
 
-      // Burst particles
+      // Burst sparks
       for (let i = particlesRef.current.length - 1; i >= 0; i--) {
         const p = particlesRef.current[i]
         p.x += p.vx
@@ -169,64 +167,55 @@ export function SnapCanvas({ snapTrigger, accent, side }: SnapCanvasProps) {
     }
   }, [])
 
-  // Trigger explosion on snapTrigger increment
+  // Burst right from Tony's snapping Infinity Gauntlet on the right half
   useEffect(() => {
     if (snapTrigger === 0) return
     const w = window.innerWidth
     const h = window.innerHeight
     const palette = PALETTES[accent]
 
-    const origins: { x: number; y: number; dir: number }[] = []
-    if (side === 'left' || side === 'both') {
-      origins.push({ x: w * 0.22, y: h * 0.5, dir: 1 })
-    }
-    if (side === 'right' || side === 'both') {
-      origins.push({ x: w * 0.78, y: h * 0.5, dir: -1 })
-    }
+    const isDesktop = w >= 1024
+    const originX = isDesktop ? w * 0.64 : w * 0.38
+    const originY = isDesktop ? h * 0.44 : h * 0.68
 
-    for (const origin of origins) {
-      // Primary & secondary shockwave rings
-      ringsRef.current.push({
-        x: origin.x,
-        y: origin.y,
-        radius: 14,
-        maxRadius: Math.min(w, h) * 0.44,
-        alpha: 0.9,
-        color: palette[0],
-        lineWidth: 4,
-      })
-      ringsRef.current.push({
-        x: origin.x,
-        y: origin.y,
-        radius: 4,
-        maxRadius: Math.min(w, h) * 0.28,
-        alpha: 0.8,
-        color: '#FFFFFF',
-        lineWidth: 2,
-      })
+    ringsRef.current.push({
+      x: originX,
+      y: originY,
+      radius: 16,
+      maxRadius: Math.min(w, h) * 0.46,
+      alpha: 0.9,
+      color: palette[0],
+      lineWidth: 4,
+    })
+    ringsRef.current.push({
+      x: originX,
+      y: originY,
+      radius: 4,
+      maxRadius: Math.min(w, h) * 0.28,
+      alpha: 0.85,
+      color: '#FFFFFF',
+      lineWidth: 2,
+    })
 
-      // Sparks shooting predominantly inward toward center title
-      const count = side === 'both' ? 38 : 56
-      for (let i = 0; i < count; i++) {
-        const spread = (Math.random() - 0.5) * Math.PI * 1.45
-        const speed = Math.random() * 14 + 4
-        const bias = Math.random() < 0.65 ? origin.dir : Math.random() < 0.5 ? 1 : -1
-        const angle = bias === 1 ? spread : Math.PI + spread
-        particlesRef.current.push({
-          x: origin.x,
-          y: origin.y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          size: Math.random() * 2.2 + 0.8,
-          alpha: 0.95,
-          life: 0,
-          maxLife: Math.floor(Math.random() * 28 + 24),
-          color: palette[i % palette.length],
-          spark: i % 3 !== 0,
-        })
-      }
+    for (let i = 0; i < 64; i++) {
+      const spread = (Math.random() - 0.5) * Math.PI * 1.5
+      const speed = Math.random() * 14 + 4
+      // Bias sparks sweeping leftward from Tony's hand toward the title
+      const angle = Math.random() < 0.65 ? Math.PI + spread : spread
+      particlesRef.current.push({
+        x: originX,
+        y: originY,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        size: Math.random() * 2.3 + 0.8,
+        alpha: 0.95,
+        life: 0,
+        maxLife: Math.floor(Math.random() * 28 + 24),
+        color: palette[i % palette.length],
+        spark: i % 3 !== 0,
+      })
     }
-  }, [snapTrigger, accent, side])
+  }, [snapTrigger, accent])
 
   return (
     <canvas

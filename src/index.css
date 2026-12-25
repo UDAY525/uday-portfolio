@@ -108,8 +108,82 @@
   clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
 }
 
+/* Mathematically parallel inner clips (c - 0.414px for 1px stroke) so ALL diagonal edges keep a uniform border */
+.chamfer-btn-inner {
+  clip-path: polygon(9.58px 0, 100% 0, 100% calc(100% - 9.58px), calc(100% - 9.58px) 100%, 0 100%, 0 9.58px);
+}
+
+.chamfer-sm-inner {
+  clip-path: polygon(
+    7.58px 0,
+    calc(100% - 7.58px) 0,
+    100% 7.58px,
+    100% calc(100% - 7.58px),
+    calc(100% - 7.58px) 100%,
+    7.58px 100%,
+    0 calc(100% - 7.58px),
+    0 7.58px
+  );
+}
+
+.chamfer-md-inner {
+  clip-path: polygon(
+    13.58px 0,
+    calc(100% - 13.58px) 0,
+    100% 13.58px,
+    100% calc(100% - 13.58px),
+    calc(100% - 13.58px) 100%,
+    13.58px 100%,
+    0 calc(100% - 13.58px),
+    0 13.58px
+  );
+}
+
+.chamfer-lg-inner {
+  clip-path: polygon(
+    21.58px 0,
+    calc(100% - 21.58px) 0,
+    100% 21.58px,
+    100% calc(100% - 21.58px),
+    calc(100% - 21.58px) 100%,
+    21.58px 100%,
+    0 calc(100% - 21.58px),
+    0 21.58px
+  );
+}
+
 .chamfer-pill {
-  clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 50%, calc(100% - 6px) 100%, 6px 100%, 0 50%);
+  clip-path: polygon(7px 0, calc(100% - 7px) 0, 100% 50%, calc(100% - 7px) 100%, 7px 100%, 0 50%);
+}
+
+@layer components {
+  /* Uniform bordered chamfer shell utility (inside @layer components so Tailwind utilities like md:hidden & block always win!) */
+  .cb-frame {
+    position: relative;
+    display: inline-flex;
+    padding: 1px;
+    border: none;
+    background: var(--cb-border, rgba(255, 255, 255, 0.16));
+    transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, filter 0.2s ease;
+  }
+
+  .cb-frame > .cb-inner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    background: var(--cb-bg, #0b0f18);
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .cb-frame:hover {
+    background: var(--cb-border-hover, var(--cb-border, rgba(255, 255, 255, 0.35)));
+  }
+
+  .cb-frame:hover > .cb-inner {
+    background: var(--cb-bg-hover, var(--cb-bg, #111726));
+  }
 }
 
 /* Carbon engineering micro-grid */

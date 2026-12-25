@@ -1,24 +1,25 @@
-import { useRef, useState } from 'react'
+import React, { useRef, useState } from 'react'
 import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion'
 import { Github, ExternalLink, ArrowUpRight, X, Layers } from 'lucide-react'
 import { PROJECTS, type ProjectItem } from '../data/portfolio'
 import { ArmorCard } from './ArmorCard'
+import { ChamferLink, ChamferButton, ChamferPill } from './Chamfer'
 
 const CATEGORIES = ['ALL', 'Full-Stack', 'Backend & AI', 'Real-Time & Tools'] as const
 
 const ACCENT_UI = {
   crimson: {
-    pill: 'border-[#E11D38]/50 bg-[#E11D38]/12 text-[#FF6B81]',
+    pillTone: 'crimson' as const,
     label: 'text-[#FF5C72]',
     dot: 'bg-[#E11D38]',
   },
   gold: {
-    pill: 'border-[#F2B749]/50 bg-[#F2B749]/12 text-[#F2B749]',
+    pillTone: 'gold' as const,
     label: 'text-[#F2B749]',
     dot: 'bg-[#F2B749]',
   },
   cyan: {
-    pill: 'border-[#3CE8FF]/50 bg-[#3CE8FF]/12 text-[#3CE8FF]',
+    pillTone: 'cyan' as const,
     label: 'text-[#3CE8FF]',
     dot: 'bg-[#3CE8FF]',
   },
@@ -71,9 +72,9 @@ export function ProjectsArmory() {
           className="mb-10 flex flex-col gap-6 md:mb-14 md:flex-row md:items-end md:justify-between"
         >
           <div>
-            <span className="chamfer-pill font-mono-hud border border-[#3CE8FF]/45 bg-[#3CE8FF]/10 px-4 py-1.5 text-[11px] font-medium tracking-[0.22em] text-[#3CE8FF]">
+            <ChamferPill tone="cyan" innerClassName="text-[#3CE8FF]">
               03 // PROJECT ARMORY
-            </span>
+            </ChamferPill>
             <h2 className="font-display mt-5 text-4xl font-bold tracking-[0.04em] text-white uppercase sm:text-5xl md:text-6xl">
               Built in the{' '}
               <span className="bg-gradient-to-r from-[#3CE8FF] via-[#F2B749] to-[#E11D38] bg-clip-text text-transparent">
@@ -85,42 +86,46 @@ export function ProjectsArmory() {
             </p>
           </div>
 
-          <a
+          <ChamferLink
             href="https://github.com/UDAY525?tab=repositories"
             target="_blank"
             rel="noreferrer"
-            className="chamfer-btn font-mono-hud inline-flex w-fit items-center gap-2 border border-white/15 bg-white/[0.04] px-4 py-2.5 text-[11px] font-semibold tracking-[0.18em] text-white transition-all duration-200 hover:border-[#F2B749] hover:text-[#F2B749] hover:shadow-[0_0_24px_rgba(242,183,73,0.22)]"
+            tone="neutral"
+            className="w-fit hover:shadow-[0_0_24px_rgba(242,183,73,0.22)]"
+            innerClassName="font-mono-hud gap-2 px-4 py-2.5 text-[11px] font-semibold tracking-[0.18em] text-white hover:text-[#F2B749]"
           >
             <Github className="h-4 w-4" />
             ALL 49 REPOS
             <ArrowUpRight className="h-3.5 w-3.5" />
-          </a>
+          </ChamferLink>
         </motion.div>
 
-        {/* Filter Tabs */}
+        {/* Filter Tabs (non-solid tabs get unbroken chamfered border!) */}
         <div className="mb-10 flex flex-wrap gap-2">
           {CATEGORIES.map((cat) => {
             const active = filter === cat
+            if (active) {
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setFilter(cat)}
+                  className="chamfer-btn font-mono-hud relative cursor-pointer bg-gradient-to-r from-[#F2B749] via-[#E5A028] to-[#3CE8FF] px-4 py-2 text-[11px] font-bold tracking-[0.18em] text-[#06070A] uppercase shadow-[0_0_20px_rgba(242,183,73,0.28)]"
+                >
+                  {cat}
+                </button>
+              )
+            }
             return (
-              <button
+              <ChamferButton
                 key={cat}
                 type="button"
                 onClick={() => setFilter(cat)}
-                className={`chamfer-btn font-mono-hud relative cursor-pointer px-4 py-2 text-[11px] font-semibold tracking-[0.18em] uppercase transition-colors duration-200 ${
-                  active
-                    ? 'text-[#06070A]'
-                    : 'border border-white/12 bg-white/[0.03] text-[#9AA5B8] hover:border-white/25 hover:text-white'
-                }`}
+                tone="subtle"
+                innerClassName="font-mono-hud px-4 py-2 text-[11px] font-semibold tracking-[0.18em] text-[#9AA5B8] uppercase hover:text-white"
               >
-                {active && (
-                  <motion.span
-                    layoutId="projectFilterActive"
-                    transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-                    className="chamfer-btn absolute inset-0 -z-10 bg-gradient-to-r from-[#F2B749] via-[#E5A028] to-[#3CE8FF]"
-                  />
-                )}
                 {cat}
-              </button>
+              </ChamferButton>
             )
           })}
         </div>
@@ -161,11 +166,12 @@ export function ProjectsArmory() {
                           </div>
 
                           {project.metric && (
-                            <span
-                              className={`chamfer-pill font-mono-hud border px-2.5 py-0.5 text-[9px] font-semibold tracking-[0.14em] ${ui.pill}`}
+                            <ChamferPill
+                              tone={ui.pillTone}
+                              innerClassName={`px-2.5 py-0.5 text-[9px] font-semibold tracking-[0.14em] ${ui.label}`}
                             >
                               {project.metric}
-                            </span>
+                            </ChamferPill>
                           )}
                         </div>
 
@@ -188,9 +194,15 @@ export function ProjectsArmory() {
                           {project.tech.map((t) => (
                             <span
                               key={t}
-                              className="chamfer-sm font-mono-hud border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[10px] tracking-[0.08em] text-[#CBD5E1] transition-colors duration-200 group-hover:border-white/22 group-hover:bg-white/[0.07]"
+                              className="cb-frame chamfer-sm"
+                              style={{
+                                '--cb-border': 'rgba(255,255,255,0.12)',
+                                '--cb-bg': '#101520',
+                              } as React.CSSProperties}
                             >
-                              {t}
+                              <span className="cb-inner chamfer-sm-inner font-mono-hud px-2.5 py-1 text-[10px] tracking-[0.08em] text-[#CBD5E1]">
+                                {t}
+                              </span>
                             </span>
                           ))}
                         </div>
@@ -256,14 +268,17 @@ export function ProjectsArmory() {
               className="chamfer-notch relative w-full max-w-2xl bg-gradient-to-br from-[#F2B749]/45 via-[#3CE8FF]/35 to-[#E11D38]/45 p-[1.5px] shadow-[0_24px_80px_rgba(0,0,0,0.8)]"
             >
               <div className="chamfer-notch relative bg-[#0B0F18] p-7 sm:p-9">
-                <button
+                <ChamferButton
                   type="button"
                   aria-label="Close project details"
                   onClick={() => setSelected(null)}
-                  className="chamfer-btn absolute top-5 right-5 flex h-9 w-9 cursor-pointer items-center justify-center border border-white/15 bg-white/5 text-[#CBD5E1] hover:border-[#E11D38] hover:text-white"
+                  tone="neutral"
+                  className="absolute top-5 right-5 h-9 w-9"
+                  style={{ '--cb-border-hover': '#E11D38' } as React.CSSProperties}
+                  innerClassName="text-[#CBD5E1] hover:text-white"
                 >
                   <X className="h-4 w-4" />
-                </button>
+                </ChamferButton>
 
                 <div className="font-mono-hud flex items-center gap-2 text-[11px] tracking-[0.22em] text-[#8B95A9]">
                   <span>{selected.code}</span>
@@ -290,9 +305,15 @@ export function ProjectsArmory() {
                     {selected.tech.map((t) => (
                       <span
                         key={t}
-                        className="chamfer-sm font-mono-hud border border-white/12 bg-white/[0.05] px-3 py-1.5 text-[11px] text-white"
+                        className="cb-frame chamfer-sm"
+                        style={{
+                          '--cb-border': 'rgba(255,255,255,0.16)',
+                          '--cb-bg': '#121826',
+                        } as React.CSSProperties}
                       >
-                        {t}
+                        <span className="cb-inner chamfer-sm-inner font-mono-hud px-3 py-1.5 text-[11px] text-white">
+                          {t}
+                        </span>
                       </span>
                     ))}
                   </div>
@@ -309,15 +330,16 @@ export function ProjectsArmory() {
                     VIEW SOURCE
                   </a>
                   {selected.demo && (
-                    <a
+                    <ChamferLink
                       href={selected.demo}
                       target="_blank"
                       rel="noreferrer"
-                      className="chamfer-btn font-mono-hud inline-flex items-center gap-2 border border-[#3CE8FF]/50 bg-[#3CE8FF]/12 px-5 py-2.5 text-xs font-semibold tracking-[0.18em] text-[#3CE8FF] hover:bg-[#3CE8FF]/22"
+                      tone="cyan"
+                      innerClassName="font-mono-hud gap-2 px-5 py-2.5 text-xs font-semibold tracking-[0.18em] text-[#3CE8FF]"
                     >
                       <ExternalLink className="h-4 w-4" />
                       OPEN LIVE DEMO
-                    </a>
+                    </ChamferLink>
                   )}
                 </div>
               </div>

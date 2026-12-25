@@ -1,26 +1,30 @@
-import { useRef } from 'react'
+import React, { useRef } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import { MapPin, Calendar, ChevronRight } from 'lucide-react'
 import { EXPERIENCES } from '../data/portfolio'
 import { ArmorCard } from './ArmorCard'
+import { ChamferPill } from './Chamfer'
 
 const NODE_STYLE = {
   crimson: {
-    ring: 'border-[#E11D38] shadow-[0_0_24px_rgba(225,29,56,0.75)]',
+    border: '#E11D38',
+    glow: 'shadow-[0_0_24px_rgba(225,29,56,0.75)]',
     core: 'bg-[#E11D38]',
-    badge: 'border-[#E11D38]/50 bg-[#E11D38]/12 text-[#FF6B81]',
+    pillTone: 'crimson' as const,
     text: 'text-[#FF5C72]',
   },
   gold: {
-    ring: 'border-[#F2B749] shadow-[0_0_24px_rgba(242,183,73,0.7)]',
+    border: '#F2B749',
+    glow: 'shadow-[0_0_24px_rgba(242,183,73,0.7)]',
     core: 'bg-[#F2B749]',
-    badge: 'border-[#F2B749]/50 bg-[#F2B749]/12 text-[#F2B749]',
+    pillTone: 'gold' as const,
     text: 'text-[#F2B749]',
   },
   cyan: {
-    ring: 'border-[#3CE8FF] shadow-[0_0_24px_rgba(60,232,255,0.7)]',
+    border: '#3CE8FF',
+    glow: 'shadow-[0_0_24px_rgba(60,232,255,0.7)]',
     core: 'bg-[#3CE8FF]',
-    badge: 'border-[#3CE8FF]/50 bg-[#3CE8FF]/12 text-[#3CE8FF]',
+    pillTone: 'cyan' as const,
     text: 'text-[#3CE8FF]',
   },
 }
@@ -57,7 +61,6 @@ export function ExperienceTimeline() {
         <div className="hud-grid-bg absolute inset-[-10%] opacity-40" />
         <div className="absolute top-1/4 -left-40 h-[480px] w-[480px] rounded-full bg-[#E11D38]/10 blur-[120px]" />
         <div className="absolute right-[-120px] bottom-1/4 h-[480px] w-[480px] rounded-full bg-[#3CE8FF]/10 blur-[120px]" />
-        {/* Giant faint background watermark */}
         <div className="font-display absolute top-20 left-1/2 -translate-x-1/2 text-[14vw] font-bold tracking-[0.14em] whitespace-nowrap text-white/[0.018] select-none">
           FLIGHT LOG
         </div>
@@ -72,11 +75,14 @@ export function ExperienceTimeline() {
           transition={{ duration: 0.5 }}
           className="mb-16 flex flex-col items-start md:mb-24 md:items-center md:text-center"
         >
-          <span className="chamfer-pill font-mono-hud border border-[#E11D38]/45 bg-[#E11D38]/10 px-4 py-1.5 text-[11px] font-medium tracking-[0.22em] text-[#FF6B81]">
+          <ChamferPill tone="crimson" innerClassName="text-[#FF6B81]">
             02 // EXPERIENCE TIMELINE
-          </span>
+          </ChamferPill>
           <h2 className="font-display mt-5 text-4xl font-bold tracking-[0.04em] text-white uppercase sm:text-5xl md:text-6xl">
-            Mission <span className="bg-gradient-to-r from-[#F2B749] via-[#E11D38] to-[#3CE8FF] bg-clip-text text-transparent">Flight Log</span>
+            Mission{' '}
+            <span className="bg-gradient-to-r from-[#F2B749] via-[#E11D38] to-[#3CE8FF] bg-clip-text text-transparent">
+              Flight Log
+            </span>
           </h2>
           <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#9AA5B8] sm:text-base">
             From foundational computer science at NIT Silchar to stabilizing flagship global e-commerce platforms under high-concurrency flash sales.
@@ -85,12 +91,10 @@ export function ExperienceTimeline() {
 
         {/* Timeline Spine & Cards */}
         <div ref={timelineRef} className="relative">
-          {/* Base dim vertical track */}
           <div
             aria-hidden
             className="absolute top-0 bottom-0 left-5 w-[2px] bg-white/10 md:left-1/2 md:-translate-x-1/2"
           />
-          {/* Animated plasma fill track driven by scroll */}
           <motion.div
             aria-hidden
             style={{ height: spineHeight }}
@@ -111,15 +115,18 @@ export function ExperienceTimeline() {
                   transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
                   className="relative grid grid-cols-1 md:grid-cols-2 md:gap-12"
                 >
-                  {/* Center / Left Timeline Arc Node */}
+                  {/* Unbroken chamfered diamond node */}
                   <div
                     aria-hidden
                     className={`absolute top-8 left-5 z-20 flex h-10 w-10 -translate-x-1/2 items-center justify-center md:left-1/2`}
                   >
                     <div
-                      className={`chamfer-sm flex h-8 w-8 rotate-45 items-center justify-center border-2 bg-[#06070A] ${style.ring}`}
+                      className={`chamfer-sm flex h-8 w-8 rotate-45 items-center justify-center p-[2px] ${style.glow}`}
+                      style={{ background: style.border }}
                     >
-                      <span className={`h-2.5 w-2.5 ${style.core} animate-pulse`} />
+                      <div className="chamfer-sm-inner flex h-full w-full items-center justify-center bg-[#06070A]">
+                        <span className={`h-2.5 w-2.5 ${style.core} animate-pulse`} />
+                      </div>
                     </div>
                   </div>
 
@@ -141,19 +148,18 @@ export function ExperienceTimeline() {
                   >
                     <ArmorCard accent={exp.accent} chamfer="notch" tiltStrength={6}>
                       <div className="p-6 sm:p-7">
-                        {/* Top row */}
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="font-mono-hud text-[10px] tracking-[0.2em] text-[#8B95A9]">
                             {exp.sector}
                           </span>
-                          <span
-                            className={`chamfer-pill font-mono-hud border px-3 py-0.5 text-[10px] font-semibold tracking-[0.16em] ${style.badge}`}
+                          <ChamferPill
+                            tone={style.pillTone}
+                            innerClassName={`px-3 py-0.5 text-[10px] font-semibold tracking-[0.16em] ${style.text}`}
                           >
                             {exp.badge}
-                          </span>
+                          </ChamferPill>
                         </div>
 
-                        {/* Company & Role */}
                         <h3 className="font-display mt-3 text-2xl font-bold tracking-[0.03em] text-white sm:text-[1.7rem]">
                           {exp.company}
                         </h3>
@@ -161,7 +167,6 @@ export function ExperienceTimeline() {
                           {exp.role}
                         </div>
 
-                        {/* Date & Location */}
                         <div className="font-mono-hud mt-3 flex flex-wrap items-center gap-4 text-[11px] text-[#9AA5B8]">
                           <span className="inline-flex items-center gap-1.5">
                             <Calendar className="h-3.5 w-3.5 text-[#F2B749]" />
@@ -177,7 +182,6 @@ export function ExperienceTimeline() {
                           {exp.summary}
                         </p>
 
-                        {/* Bullet highlights */}
                         <ul className="mt-4 space-y-2.5 border-t border-white/8 pt-4">
                           {exp.highlights.map((item) => (
                             <li
@@ -190,14 +194,19 @@ export function ExperienceTimeline() {
                           ))}
                         </ul>
 
-                        {/* Tech tags */}
                         <div className="mt-5 flex flex-wrap gap-1.5">
                           {exp.tech.map((t) => (
                             <span
                               key={t}
-                              className="chamfer-sm font-mono-hud border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[10px] tracking-[0.12em] text-[#D1D5DB] transition-colors duration-200 group-hover:border-white/22"
+                              className="cb-frame chamfer-sm"
+                              style={{
+                                '--cb-border': 'rgba(255,255,255,0.12)',
+                                '--cb-bg': '#101520',
+                              } as React.CSSProperties}
                             >
-                              {t}
+                              <span className="cb-inner chamfer-sm-inner font-mono-hud px-2.5 py-1 text-[10px] tracking-[0.12em] text-[#D1D5DB]">
+                                {t}
+                              </span>
                             </span>
                           ))}
                         </div>

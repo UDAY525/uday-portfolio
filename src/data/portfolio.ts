@@ -6,6 +6,10 @@ export interface SnapIdentity {
   code: string
   accent: 'gold' | 'cyan' | 'crimson'
   activeSide: 'left' | 'right' | 'both'
+  layout: 'text-left' | 'text-right'
+  image: string
+  imageAlt: string
+  floatTag: string
   tags: string[]
 }
 
@@ -60,6 +64,15 @@ export const PROFILE = {
   education: 'NIT Silchar · B.Tech CS (9.39 / 10)',
   github: 'https://github.com/UDAY525',
   linkedin: 'https://www.linkedin.com/in/uday-b58812221',
+  leetcode: 'https://leetcode.com/u/UDAY_SATHYANARAYANA/',
+  leetcodeHandle: 'UDAY_SATHYANARAYANA',
+  leetcodeStats: {
+    total: 1139,
+    easy: 280,
+    medium: 625,
+    hard: 234,
+    ranking: '#24,084',
+  },
   resume:
     'https://drive.google.com/file/d/10OpvI2Eb-pUS2BKHNdlrL41xrnvpf9fB/view?usp=drive_link',
   summary:
@@ -72,56 +85,76 @@ export const SNAP_IDENTITIES: SnapIdentity[] = [
     prefix: 'I AM',
     title: 'UDAY',
     subtitle: 'Bikkina Uday Sathyanarayana · Platform Engineer at Mattel Technologies · NIT Silchar (9.39 CGPA)',
-    code: 'MK-01 // IDENTITY',
+    code: '01 // IDENTITY',
     accent: 'gold',
     activeSide: 'both',
+    layout: 'text-left',
+    image: '/assets/hero-uday.webp',
+    imageAlt: 'Animated cartoon illustration of Uday waving with glowing holographic panels',
+    floatTag: 'HI THERE // 2+ YRS',
     tags: ['HYDERABAD, IN', 'OPEN TO IMPACT', 'AI-NATIVE BUILDER'],
   },
   {
-    id: 'software-dev',
+    id: 'software-engineer',
     prefix: 'I AM A',
-    title: 'SOFTWARE DEVELOPER',
+    title: 'SOFTWARE ENGINEER',
     subtitle: 'Reverse-engineering mission-critical systems, taming high-concurrency flash sales, and shipping resilient code.',
-    code: 'MK-02 // SYSTEMS',
+    code: '02 // SYSTEMS',
     accent: 'crimson',
     activeSide: 'left',
+    layout: 'text-right',
+    image: '/assets/hero-software.webp',
+    imageAlt: 'Animated cartoon software engineer analyzing system architecture and gears',
+    floatTag: '1,139 LEETCODE SOLVED',
     tags: ['15+ INCIDENTS RESOLVED', 'HIGH CONCURRENCY', 'SYSTEM DESIGN'],
-  },
-  {
-    id: 'frontend',
-    prefix: 'I AM A',
-    title: 'FRONT-END ENGINEER',
-    subtitle: 'Crafting SEO-optimized SSR storefronts and fluid React / Next.js / TypeScript interfaces built to convert.',
-    code: 'MK-03 // INTERFACE',
-    accent: 'cyan',
-    activeSide: 'right',
-    tags: ['REACT & NEXT.JS', 'SHOPIFY HYDROGEN', '+15–20% CONVERSION'],
-  },
-  {
-    id: 'backend',
-    prefix: 'I AM A',
-    title: 'BACK-END DEVELOPER',
-    subtitle: 'Engineering GraphQL federation layers, REST APIs, webhooks, Kafka/RabbitMQ pipelines, and Redis caching.',
-    code: 'MK-04 // CORE ENGINE',
-    accent: 'gold',
-    activeSide: 'left',
-    tags: ['NODE.JS & GRAPHQL', 'FASTAPI & SPRING BOOT', '30% FASTER APIS'],
   },
   {
     id: 'fullstack',
     prefix: 'I AM A',
     title: 'FULL-STACK ENGINEER',
-    subtitle: 'Owning the entire arc from database schema and cloud infrastructure to cinematic pixels in production.',
-    code: 'MK-05 // FULL ARMOR',
+    subtitle: 'Owning the entire arc from database schema and cloud infrastructure to SEO-optimized SSR interfaces that convert.',
+    code: '03 // FULL ARMOR',
     accent: 'cyan',
     activeSide: 'both',
-    tags: ['250+ FEATURES SHIPPED', 'DOCKER & CLOUD', 'END-TO-END OWNER'],
+    layout: 'text-left',
+    image: '/assets/hero-fullstack.webp',
+    imageAlt: 'Animated cartoon full-stack engineer bridging UI screens and cloud servers',
+    floatTag: '250+ FEATURES SHIPPED',
+    tags: ['REACT & NEXT.JS', 'END-TO-END OWNER', '+15–20% CONVERSION'],
+  },
+  {
+    id: 'backend',
+    prefix: 'I AM A',
+    title: 'BACKEND ENGINEER',
+    subtitle: 'Engineering GraphQL federation layers, REST APIs, webhooks, Kafka/RabbitMQ pipelines, and Redis caching.',
+    code: '04 // CORE ENGINE',
+    accent: 'gold',
+    activeSide: 'left',
+    layout: 'text-right',
+    image: '/assets/hero-backend.webp',
+    imageAlt: 'Animated cartoon backend engineer orchestrating server towers and API streams',
+    floatTag: '30% FASTER APIS',
+    tags: ['NODE.JS & GRAPHQL', 'FASTAPI & SPRING BOOT', 'KAFKA & REDIS'],
+  },
+  {
+    id: 'ai-engineer',
+    prefix: 'I AM AN',
+    title: 'AI ENGINEER',
+    subtitle: 'Building agentic AI workflows, LLM-powered automation pipelines, event-driven triage systems, and intelligent tooling.',
+    code: '05 // INTELLIGENCE',
+    accent: 'cyan',
+    activeSide: 'right',
+    layout: 'text-left',
+    image: '/assets/hero-ai.webp',
+    imageAlt: 'Animated cartoon AI engineer working with holographic neural networks and AI orbs',
+    floatTag: 'AGENTIC AI & LLMS',
+    tags: ['OPENAI CODEX', 'GEMINI & INNGEST', 'AI WORKFLOWS'],
   },
 ]
 
 export const IMPACT_METRICS = [
-  { value: '2+', label: 'Years Experience', detail: 'High-traffic commerce & APIs', accent: 'gold' as const },
-  { value: '250+', label: 'Features Shipped', detail: 'Discovery, checkout & post-order', accent: 'cyan' as const },
+  { value: '1,139', label: 'LeetCode Solved', detail: '280E · 625M · 234H · Rank #24K', accent: 'cyan' as const, href: 'https://leetcode.com/u/UDAY_SATHYANARAYANA/' },
+  { value: '250+', label: 'Features Shipped', detail: 'Discovery, checkout & post-order', accent: 'gold' as const },
   { value: '15–20%', label: 'Conversion Lift', detail: 'Headless SSR funnel redesign', accent: 'crimson' as const },
   { value: '9.39', label: 'CGPA / 10', detail: 'B.Tech CS · NIT Silchar', accent: 'gold' as const },
 ]

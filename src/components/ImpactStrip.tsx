@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
+import { ArrowUpRight } from 'lucide-react'
 import { IMPACT_METRICS } from '../data/portfolio'
 import { ArmorCard } from './ArmorCard'
 
@@ -35,19 +36,34 @@ export function ImpactStrip() {
             viewport={{ once: true, amount: 0.15 }}
             transition={{ duration: 0.35, delay: idx * 0.04 }}
           >
-            <ArmorCard accent={metric.accent} chamfer="md" tiltStrength={10}>
+            <ArmorCard
+              accent={metric.accent}
+              chamfer="md"
+              tiltStrength={10}
+              onClick={
+                metric.href
+                  ? () => window.open(metric.href, '_blank', 'noopener,noreferrer')
+                  : undefined
+              }
+            >
               <div className="flex h-full flex-col justify-between p-6">
                 <div className="font-mono-hud flex items-center justify-between text-[10px] tracking-[0.22em] text-[#8B95A9]">
                   <span>STAT // 0{idx + 1}</span>
-                  <span
-                    className={`h-1.5 w-6 chamfer-pill ${
-                      metric.accent === 'gold'
-                        ? 'bg-[#F2B749]'
-                        : metric.accent === 'cyan'
-                        ? 'bg-[#3CE8FF]'
-                        : 'bg-[#E11D38]'
-                    }`}
-                  />
+                  {metric.href ? (
+                    <span className="inline-flex items-center gap-0.5 text-[#3CE8FF]">
+                      VIEW <ArrowUpRight className="h-3 w-3" />
+                    </span>
+                  ) : (
+                    <span
+                      className={`h-1.5 w-6 chamfer-pill ${
+                        metric.accent === 'gold'
+                          ? 'bg-[#F2B749]'
+                          : metric.accent === 'cyan'
+                          ? 'bg-[#3CE8FF]'
+                          : 'bg-[#E11D38]'
+                      }`}
+                    />
+                  )}
                 </div>
 
                 <div className={`font-display mt-5 text-4xl font-bold tracking-tight md:text-5xl ${VALUE_COLOR[metric.accent]}`}>
