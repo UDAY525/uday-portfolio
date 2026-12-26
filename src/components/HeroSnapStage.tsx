@@ -19,6 +19,7 @@ import {
   type ScrollJumpDetail,
 } from '../utils/scrollGuard'
 import { ambientAudio } from '../utils/ambientAudio'
+import { useLanguage } from '../i18n/LanguageContext'
 
 const ACCENT_STYLES = {
   gold: {
@@ -50,6 +51,7 @@ interface ScrollLock {
 }
 
 export function HeroSnapStage() {
+  const { t } = useLanguage()
   const stageRef = useRef<HTMLDivElement>(null)
   const activeIndexRef = useRef(0)
   const lastSnapAtRef = useRef(0)
@@ -96,7 +98,6 @@ export function HeroSnapStage() {
       lastSnapAtRef.current = performance.now()
       setSnapTrigger((n) => n + 1)
       setFlashKey((n) => n + 1)
-      ambientAudio.playSnapPulse()
     }
 
     window.addEventListener(SCROLL_JUMP_EVENT, onJump)
@@ -127,16 +128,17 @@ export function HeroSnapStage() {
         lastSnapAtRef.current = now
         setSnapTrigger((n) => n + 1)
         setFlashKey((n) => n + 1)
-        ambientAudio.playSnapPulse()
       }
     }
   })
 
   const current = SNAP_IDENTITIES[activeIndex]
+  const currentCopy = t.hero.slides[activeIndex] || current
   const theme = ACCENT_STYLES[current.accent]
   const isTextRight = current.layout === 'text-right'
 
   const handleRailJump = (idx: number) => {
+    ambientAudio.play('tab', idx)
     const el = stageRef.current
     if (!el) return
     const scrollable = el.offsetHeight - window.innerHeight
@@ -145,10 +147,10 @@ export function HeroSnapStage() {
   }
 
   const triggerPulse = () => {
+    ambientAudio.play('snap')
     lastSnapAtRef.current = performance.now()
     setSnapTrigger((n) => n + 1)
     setFlashKey((n) => n + 1)
-    ambientAudio.playSnapPulse()
   }
 
   return (
@@ -181,7 +183,7 @@ export function HeroSnapStage() {
           <div className="absolute inset-x-0 bottom-[16%] h-px bg-gradient-to-r from-transparent via-white/[0.06] to-transparent" />
           <div className="absolute top-0 bottom-0 left-[50%] w-px bg-gradient-to-b from-transparent via-white/[0.045] to-transparent" />
 
-          <div className="absolute top-1/2 right-6 flex -translate-y-1/2 flex-col items-end gap-2">
+          <div className="absolute top-1/2 end-6 flex -translate-y-1/2 flex-col items-end gap-2">
             <span className="font-mono-hud text-[9px] tracking-[0.22em] text-[#8B95A9]/75">
               SEC // {String(scrollPct).padStart(3, '0')}%
             </span>
@@ -203,7 +205,7 @@ export function HeroSnapStage() {
             </div>
           </div>
 
-          <div className="font-mono-hud absolute bottom-28 left-6 hidden flex-col gap-1 text-[9px] tracking-[0.2em] text-[#6E7A90]/70 xl:flex">
+          <div className="font-mono-hud absolute bottom-28 start-6 hidden flex-col gap-1 text-[9px] tracking-[0.2em] text-[#6E7A90]/70 xl:flex">
             <span>LAT 17.3850° N</span>
             <span>LON 78.4867° E</span>
             <span className={theme.text}>SYS // NOMINAL</span>
@@ -267,17 +269,17 @@ export function HeroSnapStage() {
                   className="flex flex-col items-center lg:items-start"
                 >
                   <span className="font-mono-hud mb-1.5 text-[11px] font-semibold tracking-[0.4em] text-white/75 sm:mb-2 sm:text-sm md:text-base">
-                    {current.prefix}
+                    {currentCopy.prefix}
                   </span>
 
                   <h1
                     className={`font-display bg-gradient-to-b ${theme.gradient} bg-clip-text text-3xl leading-[0.95] font-bold tracking-[0.05em] text-transparent uppercase drop-shadow-[0_6px_30px_rgba(0,0,0,0.85)] sm:text-5xl md:text-6xl xl:text-[4.65rem]`}
                   >
-                    {current.title}
+                    {currentCopy.title}
                   </h1>
 
                   <p className="mt-3 max-w-md text-xs leading-relaxed text-[#CBD5E1]/92 sm:mt-4 sm:max-w-lg sm:text-base">
-                    {current.subtitle}
+                    {currentCopy.subtitle}
                   </p>
 
                   <div className="mt-3.5 hidden flex-wrap items-center justify-center gap-2 sm:mt-5 sm:flex lg:justify-start">
@@ -308,20 +310,21 @@ export function HeroSnapStage() {
                 className="chamfer-btn font-mono-hud group flex cursor-pointer items-center gap-2 bg-gradient-to-r from-[#F2B749] via-[#E5A028] to-[#E11D38] px-4 py-2 text-[10px] font-bold tracking-[0.2em] text-[#06070A] shadow-[0_0_28px_rgba(242,183,73,0.35)] transition-all duration-200 hover:scale-[1.04] hover:shadow-[0_0_40px_rgba(242,183,73,0.6)] active:scale-95 sm:px-5 sm:py-2.5 sm:text-[11px]"
               >
                 <Sparkles className="h-3.5 w-3.5 transition-transform duration-300 group-hover:rotate-45" />
-                NEXT VIBE
+                {t.hero.nextVibe}
               </button>
 
               <ChamferLink
                 href="#projects"
                 onClick={(e) => {
                   e.preventDefault()
+                  ambientAudio.play('confirm')
                   jumpToSectionCleanly('projects')
                 }}
                 tone="cyan"
                 className="hover:shadow-[0_0_24px_rgba(60,232,255,0.32)]"
                 innerClassName="font-mono-hud gap-1.5 px-4 py-2 text-[10px] font-semibold tracking-[0.2em] text-[#3CE8FF] sm:px-5 sm:py-2.5 sm:text-[11px]"
               >
-                VIEW ARMORY
+                {t.hero.viewArmory}
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </ChamferLink>
 
@@ -330,6 +333,7 @@ export function HeroSnapStage() {
                   href={PROFILE.github}
                   target="_blank"
                   rel="noreferrer"
+                  onClick={() => ambientAudio.play('inspect')}
                   aria-label="GitHub profile"
                   title="GitHub — UDAY525"
                   tone="neutral"
@@ -342,6 +346,7 @@ export function HeroSnapStage() {
                   href={PROFILE.linkedin}
                   target="_blank"
                   rel="noreferrer"
+                  onClick={() => ambientAudio.play('inspect')}
                   aria-label="LinkedIn profile"
                   title="LinkedIn"
                   tone="subtle"
@@ -354,6 +359,7 @@ export function HeroSnapStage() {
                   href={PROFILE.leetcode}
                   target="_blank"
                   rel="noreferrer"
+                  onClick={() => ambientAudio.play('inspect')}
                   aria-label="LeetCode profile"
                   title={`LeetCode — ${PROFILE.leetcodeStats.total} Solved`}
                   tone="gold"
@@ -378,21 +384,12 @@ export function HeroSnapStage() {
         </div>
 
         {/* Bottom Interactive Section Rail */}
-        <div className="absolute right-0 bottom-4 left-0 z-30 mx-auto flex max-w-4xl flex-col items-center gap-2.5 px-3 sm:px-4 md:bottom-7 md:gap-3">
+        <div className="absolute right-0 bottom-5 left-0 z-30 mx-auto flex max-w-4xl flex-col items-center gap-2.5 px-3 sm:px-4 md:bottom-7 md:gap-3">
           <div className="chamfer-md w-full bg-white/14 p-[1px] backdrop-blur-xl">
             <div className="chamfer-md-inner flex w-full items-center justify-between gap-1 bg-[#090D14]/94 p-1.5 sm:gap-2 sm:p-2">
               {SNAP_IDENTITIES.map((item, idx) => {
                 const isActive = idx === activeIndex
-                const label =
-                  idx === 0
-                    ? 'UDAY'
-                    : idx === 1
-                    ? 'SOFTWARE'
-                    : idx === 2
-                    ? 'FULL-STACK'
-                    : idx === 3
-                    ? 'BACKEND'
-                    : 'AI ENG'
+                const label = t.hero.rail[idx] || item.title
                 return (
                   <button
                     key={item.id}
@@ -426,7 +423,7 @@ export function HeroSnapStage() {
               />
             </div>
             <div className="font-mono-hud flex shrink-0 items-center gap-1.5 text-[9px] tracking-[0.2em] text-[#8B95A9] sm:text-[10px]">
-              <span>{activeIndex < SNAP_IDENTITIES.length - 1 ? 'SCROLL TO EXPLORE' : 'KEEP SCROLLING'}</span>
+              <span>{activeIndex < SNAP_IDENTITIES.length - 1 ? t.hero.scrollExplore : t.hero.keepScrolling}</span>
               <ChevronDown className="h-3.5 w-3.5 animate-bounce text-[#F2B749]" />
             </div>
           </div>

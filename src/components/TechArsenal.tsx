@@ -5,6 +5,7 @@ import { SKILL_GROUPS, MARQUEE_ROW_1, MARQUEE_ROW_2 } from '../data/portfolio'
 import { ArmorCard } from './ArmorCard'
 import { ChamferPill } from './Chamfer'
 import { TechIcon } from './TechIcon'
+import { useLanguage } from '../i18n/LanguageContext'
 
 const GROUP_ICONS: Record<string, typeof Cpu> = {
   languages: Cpu,
@@ -42,6 +43,7 @@ const ACCENT_MAP = {
 }
 
 export function TechArsenal() {
+  const { t } = useLanguage()
   const ref = useRef<HTMLDivElement>(null)
   const { scrollYProgress } = useScroll({
     target: ref,
@@ -96,29 +98,29 @@ export function TechArsenal() {
           className="mb-12 flex flex-col items-start md:mb-14 md:items-center md:text-center"
         >
           <ChamferPill tone="gold" innerClassName="text-[#F2B749]">
-            04 // TECH ARSENAL
+            {t.stack.badge}
           </ChamferPill>
           <h2 className="font-display mt-5 text-3xl font-bold tracking-[0.04em] text-white uppercase sm:text-5xl md:text-6xl">
-            Frameworks &amp;{' '}
+            {t.stack.titleA}{' '}
             <span className="bg-gradient-to-r from-[#F2B749] via-[#E11D38] to-[#3CE8FF] bg-clip-text text-transparent">
-              Stack
+              {t.stack.titleB}
             </span>
           </h2>
           <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#9AA5B8] sm:text-base">
-            Every language, runtime, database, messaging queue, cloud platform, and AI tool I reach for when shipping reliable software.
+            {t.stack.subtitle}
           </p>
           <div className="font-mono-hud mt-6 flex flex-wrap items-center gap-5 text-[10px] tracking-[0.18em] text-[#9AA5B8]">
             <span className="inline-flex items-center gap-2">
               <span className="h-2 w-2 rotate-45 bg-[#3CE8FF]" />
-              CORE DAILY
+              {t.stack.core}
             </span>
             <span className="inline-flex items-center gap-2">
               <span className="h-2 w-2 rotate-45 bg-[#F2B749]" />
-              PROFICIENT
+              {t.stack.proficient}
             </span>
             <span className="inline-flex items-center gap-2">
               <span className="h-2 w-2 rotate-45 bg-[#E11D38]" />
-              WORKING
+              {t.stack.working}
             </span>
           </div>
         </motion.div>

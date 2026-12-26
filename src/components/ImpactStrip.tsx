@@ -3,6 +3,8 @@ import { motion, useScroll, useTransform } from 'framer-motion'
 import { ArrowUpRight } from 'lucide-react'
 import { IMPACT_METRICS } from '../data/portfolio'
 import { ArmorCard } from './ArmorCard'
+import { useLanguage } from '../i18n/LanguageContext'
+import { ambientAudio } from '../utils/ambientAudio'
 
 const VALUE_COLOR = {
   gold: 'text-[#F2B749] text-glow-gold',
@@ -11,15 +13,16 @@ const VALUE_COLOR = {
 }
 
 export function ImpactStrip() {
+  const { t } = useLanguage()
   const ref = useRef<HTMLDivElement>(null)
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ['start end', 'end start'],
   })
 
-  // Opposing vertical parallax drifts for kinetic depth
   const yEven = useTransform(scrollYProgress, [0, 1], [32, -32])
   const yOdd = useTransform(scrollYProgress, [0, 1], [-24, 24])
+  const localizedLabels = [t.stats.leetcode, t.stats.features, t.stats.conversion, t.stats.cgpa]
 
   return (
     <section
@@ -42,7 +45,10 @@ export function ImpactStrip() {
               tiltStrength={10}
               onClick={
                 metric.href
-                  ? () => window.open(metric.href, '_blank', 'noopener,noreferrer')
+                  ? () => {
+                      ambientAudio.play('inspect')
+                      window.open(metric.href, '_blank', 'noopener,noreferrer')
+                    }
                   : undefined
               }
             >
@@ -51,7 +57,7 @@ export function ImpactStrip() {
                   <span>STAT // 0{idx + 1}</span>
                   {metric.href ? (
                     <span className="inline-flex items-center gap-0.5 text-[#3CE8FF]">
-                      VIEW <ArrowUpRight className="h-3 w-3" />
+                      {t.stats.view} <ArrowUpRight className="h-3 w-3" />
                     </span>
                   ) : (
                     <span
@@ -72,7 +78,7 @@ export function ImpactStrip() {
 
                 <div className="mt-3">
                   <div className="font-display text-sm font-semibold tracking-[0.08em] text-white uppercase">
-                    {metric.label}
+                    {localizedLabels[idx] || metric.label}
                   </div>
                   <div className="mt-1 text-xs text-[#8B95A9]">{metric.detail}</div>
                 </div>

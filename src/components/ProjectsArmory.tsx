@@ -4,6 +4,9 @@ import { Github, ExternalLink, ArrowUpRight, X, Layers } from 'lucide-react'
 import { PROJECTS, type ProjectItem } from '../data/portfolio'
 import { ArmorCard } from './ArmorCard'
 import { ChamferLink, ChamferButton, ChamferPill } from './Chamfer'
+import { useLanguage } from '../i18n/LanguageContext'
+import { CARD_TRANSLATIONS } from '../i18n/cardTranslations'
+import { ambientAudio } from '../utils/ambientAudio'
 
 const CATEGORIES = ['ALL', 'Full-Stack', 'Backend & AI', 'Real-Time & Tools'] as const
 
@@ -26,6 +29,8 @@ const ACCENT_UI = {
 }
 
 export function ProjectsArmory() {
+  const { t, lang } = useLanguage()
+  const projectCopyMap = CARD_TRANSLATIONS[lang]?.projects
   const sectionRef = useRef<HTMLDivElement>(null)
   const [filter, setFilter] = useState<(typeof CATEGORIES)[number]>('ALL')
   const [selected, setSelected] = useState<ProjectItem | null>(null)
@@ -73,16 +78,16 @@ export function ProjectsArmory() {
         >
           <div>
             <ChamferPill tone="cyan" innerClassName="text-[#3CE8FF]">
-              03 // PROJECT ARMORY
+              {t.projects.badge}
             </ChamferPill>
             <h2 className="font-display mt-5 text-4xl font-bold tracking-[0.04em] text-white uppercase sm:text-5xl md:text-6xl">
-              Built in the{' '}
+              {t.projects.titleA}{' '}
               <span className="bg-gradient-to-r from-[#3CE8FF] via-[#F2B749] to-[#E11D38] bg-clip-text text-transparent">
-                Lab
+                {t.projects.titleB}
               </span>
             </h2>
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#9AA5B8] sm:text-base">
-              Selected builds pulled straight from my resume and GitHub—full-stack platforms, AI workflows, commerce engines, and real-time developer tools.
+              {t.projects.subtitle}
             </p>
           </div>
 
@@ -90,29 +95,41 @@ export function ProjectsArmory() {
             href="https://github.com/UDAY525?tab=repositories"
             target="_blank"
             rel="noreferrer"
+            onClick={() => ambientAudio.play('confirm')}
             tone="neutral"
             className="w-fit hover:shadow-[0_0_24px_rgba(242,183,73,0.22)]"
             innerClassName="font-mono-hud gap-2 px-4 py-2.5 text-[11px] font-semibold tracking-[0.18em] text-white hover:text-[#F2B749]"
           >
             <Github className="h-4 w-4" />
-            ALL 49 REPOS
+            {t.projects.allRepos}
             <ArrowUpRight className="h-3.5 w-3.5" />
           </ChamferLink>
         </motion.div>
 
         {/* Filter Tabs (non-solid tabs get unbroken chamfered border!) */}
         <div className="mb-10 flex flex-wrap gap-2">
-          {CATEGORIES.map((cat) => {
+          {CATEGORIES.map((cat, catIdx) => {
             const active = filter === cat
+            const label =
+              cat === 'ALL'
+                ? t.projects.filters.all
+                : cat === 'Full-Stack'
+                ? t.projects.filters.fullStack
+                : cat === 'Backend & AI'
+                ? t.projects.filters.backendAi
+                : t.projects.filters.realtimeTools
             if (active) {
               return (
                 <button
                   key={cat}
                   type="button"
-                  onClick={() => setFilter(cat)}
+                  onClick={() => {
+                    ambientAudio.play('tab', catIdx)
+                    setFilter(cat)
+                  }}
                   className="chamfer-btn font-mono-hud relative cursor-pointer bg-gradient-to-r from-[#F2B749] via-[#E5A028] to-[#3CE8FF] px-4 py-2 text-[11px] font-bold tracking-[0.18em] text-[#06070A] uppercase shadow-[0_0_20px_rgba(242,183,73,0.28)]"
                 >
-                  {cat}
+                  {label}
                 </button>
               )
             }
@@ -120,11 +137,14 @@ export function ProjectsArmory() {
               <ChamferButton
                 key={cat}
                 type="button"
-                onClick={() => setFilter(cat)}
+                onClick={() => {
+                  ambientAudio.play('tab', catIdx)
+                  setFilter(cat)
+                }}
                 tone="subtle"
                 innerClassName="font-mono-hud px-4 py-2 text-[11px] font-semibold tracking-[0.18em] text-[#9AA5B8] uppercase hover:text-white"
               >
-                {cat}
+                {label}
               </ChamferButton>
             )
           })}
@@ -138,6 +158,10 @@ export function ProjectsArmory() {
           <AnimatePresence mode="popLayout">
             {filtered.map((project, idx) => {
               const ui = ACCENT_UI[project.accent]
+              const local = projectCopyMap?.[project.id]
+              const tagline = local?.tagline || project.tagline
+              const description = local?.description || project.description
+              const metric = local?.metric || project.metric
               return (
                 <motion.div
                   layout
@@ -152,7 +176,10 @@ export function ProjectsArmory() {
                     accent={project.accent}
                     chamfer="notch"
                     tiltStrength={9}
-                    onClick={() => setSelected(project)}
+                    onClick={() => {
+                      ambientAudio.play('inspect')
+                      setSelected(project)
+                    }}
                   >
                     <div className="flex h-full flex-col justify-between p-6 sm:p-7">
                       <div>
@@ -165,12 +192,12 @@ export function ProjectsArmory() {
                             <span className={ui.label}>{project.category}</span>
                           </div>
 
-                          {project.metric && (
+                          {metric && (
                             <ChamferPill
                               tone={ui.pillTone}
                               innerClassName={`px-2.5 py-0.5 text-[9px] font-semibold tracking-[0.14em] ${ui.label}`}
                             >
-                              {project.metric}
+                              {metric}
                             </ChamferPill>
                           )}
                         </div>
@@ -180,11 +207,11 @@ export function ProjectsArmory() {
                           {project.title}
                         </h3>
                         <p className={`font-display mt-1 text-xs font-semibold tracking-[0.12em] uppercase ${ui.label}`}>
-                          {project.tagline}
+                          {tagline}
                         </p>
 
                         <p className="mt-3.5 text-sm leading-relaxed text-[#A9B4C7]">
-                          {project.description}
+                          {description}
                         </p>
                       </div>
 
@@ -217,7 +244,7 @@ export function ProjectsArmory() {
                               className="font-mono-hud inline-flex items-center gap-1.5 text-[11px] font-medium tracking-[0.12em] text-[#CBD5E1] transition-colors hover:text-[#F2B749]"
                             >
                               <Github className="h-3.5 w-3.5" />
-                              CODE
+                              {t.projects.code}
                             </a>
                             {project.demo && (
                               <a
@@ -228,14 +255,14 @@ export function ProjectsArmory() {
                                 className="font-mono-hud inline-flex items-center gap-1.5 text-[11px] font-medium tracking-[0.12em] text-[#3CE8FF] transition-colors hover:text-white"
                               >
                                 <ExternalLink className="h-3.5 w-3.5" />
-                                LIVE
+                                {t.projects.live}
                               </a>
                             )}
                           </div>
 
                           <span className="font-mono-hud inline-flex items-center gap-1 text-[10px] font-semibold tracking-[0.18em] text-[#8B95A9] transition-all duration-300 group-hover:translate-x-0.5 group-hover:text-white">
                             <Layers className="h-3 w-3" />
-                            INSPECT
+                            {t.projects.inspect}
                             <ArrowUpRight className="h-3 w-3" />
                           </span>
                         </div>
@@ -290,16 +317,16 @@ export function ProjectsArmory() {
                   {selected.title}
                 </h3>
                 <p className={`font-display mt-1 text-sm font-semibold tracking-[0.12em] uppercase ${ACCENT_UI[selected.accent].label}`}>
-                  {selected.tagline}
+                  {projectCopyMap?.[selected.id]?.tagline || selected.tagline}
                 </p>
 
                 <p className="mt-5 text-sm leading-relaxed text-[#CBD5E1] sm:text-base">
-                  {selected.description}
+                  {projectCopyMap?.[selected.id]?.description || selected.description}
                 </p>
 
                 <div className="mt-6">
                   <div className="font-mono-hud mb-2.5 text-[10px] tracking-[0.22em] text-[#8B95A9]">
-                    SYSTEM ARCHITECTURE &amp; STACK
+                    {t.projects.modalStack}
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {selected.tech.map((t) => (
@@ -327,7 +354,7 @@ export function ProjectsArmory() {
                     className="chamfer-btn font-mono-hud inline-flex items-center gap-2 bg-gradient-to-r from-[#F2B749] to-[#E5A028] px-5 py-2.5 text-xs font-bold tracking-[0.18em] text-[#06070A] hover:brightness-110"
                   >
                     <Github className="h-4 w-4" />
-                    VIEW SOURCE
+                    {t.projects.viewSource}
                   </a>
                   {selected.demo && (
                     <ChamferLink
@@ -338,7 +365,7 @@ export function ProjectsArmory() {
                       innerClassName="font-mono-hud gap-2 px-5 py-2.5 text-xs font-semibold tracking-[0.18em] text-[#3CE8FF]"
                     >
                       <ExternalLink className="h-4 w-4" />
-                      OPEN LIVE DEMO
+                      {t.projects.openDemo}
                     </ChamferLink>
                   )}
                 </div>

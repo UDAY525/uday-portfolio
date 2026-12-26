@@ -16,8 +16,11 @@ import { SiLeetcode } from 'react-icons/si'
 import { PROFILE } from '../data/portfolio'
 import { ArmorCard } from './ArmorCard'
 import { ChamferButton, ChamferPill, ChamferBox } from './Chamfer'
+import { useLanguage } from '../i18n/LanguageContext'
+import { ambientAudio } from '../utils/ambientAudio'
 
 export function ContactComms() {
+  const { t } = useLanguage()
   const ref = useRef<HTMLDivElement>(null)
   const [copied, setCopied] = useState(false)
   const [name, setName] = useState('')
@@ -34,6 +37,7 @@ export function ContactComms() {
   const auraY = useTransform(scrollYProgress, [0, 1], ['-12%', '12%'])
 
   const copyEmail = async () => {
+    ambientAudio.play('inspect')
     try {
       await navigator.clipboard.writeText(PROFILE.email)
       setCopied(true)
@@ -45,6 +49,7 @@ export function ContactComms() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
+    ambientAudio.play('confirm')
     const finalSubject = subject.trim() || `Portfolio Inquiry from ${name.trim() || 'a visitor'}`
     const bodyLines = [
       message.trim() || 'Hi Uday, I checked out your portfolio and would love to connect!',
@@ -90,16 +95,16 @@ export function ContactComms() {
           className="mb-14 flex flex-col items-start md:items-center md:text-center"
         >
           <ChamferPill tone="cyan" innerClassName="text-[#3CE8FF]">
-            05 // OPEN CHANNEL
+            {t.contact.badge}
           </ChamferPill>
           <h2 className="font-display mt-5 text-4xl font-bold tracking-[0.04em] text-white uppercase sm:text-5xl md:text-6xl">
-            Drop Me a{' '}
+            {t.contact.titleA}{' '}
             <span className="bg-gradient-to-r from-[#E11D38] via-[#F2B749] to-[#3CE8FF] bg-clip-text text-transparent">
-              Mail
+              {t.contact.titleB}
             </span>
           </h2>
           <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#9AA5B8] sm:text-base">
-            Have a role, product idea, or engineering challenge worth building? Open a direct channel—I typically respond quickly.
+            {t.contact.subtitle}
           </p>
         </motion.div>
 
@@ -109,7 +114,7 @@ export function ContactComms() {
             <ArmorCard accent="gold" chamfer="notch" tiltStrength={7}>
               <div className="p-6 sm:p-7">
                 <div className="font-mono-hud text-[10px] tracking-[0.22em] text-[#F2B749]">
-                  PRIMARY DISPATCH
+                  {t.contact.primaryDispatch}
                 </div>
                 <div className="font-display mt-2 text-2xl font-bold text-white">
                   {PROFILE.displayName}
@@ -127,7 +132,7 @@ export function ContactComms() {
                   innerClassName="p-4"
                 >
                   <div className="font-mono-hud text-[10px] tracking-[0.18em] text-[#8B95A9]">
-                    EMAIL ADDRESS
+                    {t.contact.emailLabel}
                   </div>
                   <a
                     href={`mailto:${PROFILE.email}`}
@@ -138,10 +143,11 @@ export function ContactComms() {
                   <div className="mt-4 flex flex-wrap gap-2">
                     <a
                       href={`mailto:${PROFILE.email}`}
+                      onClick={() => ambientAudio.play('confirm')}
                       className="chamfer-btn font-mono-hud inline-flex items-center gap-1.5 bg-[#E11D38] px-3.5 py-2 text-[10px] font-semibold tracking-[0.16em] text-white transition-all hover:brightness-115"
                     >
                       <Mail className="h-3.5 w-3.5" />
-                      OPEN MAIL APP
+                      {t.contact.openMailApp}
                     </a>
                     <ChamferButton
                       type="button"
@@ -152,12 +158,12 @@ export function ContactComms() {
                       {copied ? (
                         <>
                           <Check className="h-3.5 w-3.5 text-[#3CE8FF]" />
-                          COPIED!
+                          {t.contact.copied}
                         </>
                       ) : (
                         <>
                           <Copy className="h-3.5 w-3.5" />
-                          COPY EMAIL
+                          {t.contact.copyEmail}
                         </>
                       )}
                     </ChamferButton>
@@ -244,23 +250,23 @@ export function ContactComms() {
               <form onSubmit={handleSubmit} className="flex h-full flex-col justify-between p-6 sm:p-8">
                 <div>
                   <div className="font-mono-hud flex items-center justify-between text-[10px] tracking-[0.22em] text-[#3CE8FF]">
-                    <span>TRANSMISSION COMPOSER</span>
+                    <span>{t.contact.composerTag}</span>
                     <span className="inline-flex items-center gap-1.5 text-[#8B95A9]">
                       <span className="h-1.5 w-1.5 animate-pulse bg-[#3CE8FF]" />
-                      READY
+                      {t.contact.ready}
                     </span>
                   </div>
                   <h3 className="font-display mt-2 text-2xl font-bold text-white">
-                    Send a Direct Message
+                    {t.contact.sendTitle}
                   </h3>
                   <p className="mt-1 text-xs text-[#8B95A9]">
-                    Draft your note below and launch it straight in your mail client pre-addressed to Uday.
+                    {t.contact.sendSub}
                   </p>
 
                   <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
                       <label className="font-mono-hud mb-1.5 block text-[10px] tracking-[0.18em] text-[#9AA5B8]">
-                        YOUR NAME
+                        {t.contact.nameLabel}
                       </label>
                       <div className="chamfer-sm bg-white/14 p-[1px] transition-colors focus-within:bg-[#3CE8FF]">
                         <input
@@ -274,7 +280,7 @@ export function ContactComms() {
                     </div>
                     <div>
                       <label className="font-mono-hud mb-1.5 block text-[10px] tracking-[0.18em] text-[#9AA5B8]">
-                        YOUR EMAIL
+                        {t.contact.emailInputLabel}
                       </label>
                       <div className="chamfer-sm bg-white/14 p-[1px] transition-colors focus-within:bg-[#3CE8FF]">
                         <input
@@ -290,7 +296,7 @@ export function ContactComms() {
 
                   <div className="mt-4">
                     <label className="font-mono-hud mb-1.5 block text-[10px] tracking-[0.18em] text-[#9AA5B8]">
-                      SUBJECT
+                      {t.contact.subjectLabel}
                     </label>
                     <div className="chamfer-sm bg-white/14 p-[1px] transition-colors focus-within:bg-[#F2B749]">
                       <input
@@ -305,7 +311,7 @@ export function ContactComms() {
 
                   <div className="mt-4">
                     <label className="font-mono-hud mb-1.5 block text-[10px] tracking-[0.18em] text-[#9AA5B8]">
-                      MESSAGE
+                      {t.contact.messageLabel}
                     </label>
                     <div className="chamfer-sm bg-white/14 p-[1px] transition-colors focus-within:bg-[#E11D38]">
                       <textarea
@@ -325,12 +331,12 @@ export function ContactComms() {
                     className="chamfer-btn font-mono-hud group inline-flex cursor-pointer items-center gap-2 bg-gradient-to-r from-[#E11D38] via-[#F2B749] to-[#3CE8FF] px-6 py-3 text-xs font-bold tracking-[0.2em] text-[#06070A] shadow-[0_0_30px_rgba(242,183,73,0.28)] transition-all duration-200 hover:scale-[1.03] hover:shadow-[0_0_40px_rgba(60,232,255,0.4)] active:scale-95"
                   >
                     <Send className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                    LAUNCH MAIL CLIENT
+                    {t.contact.launchBtn}
                   </button>
 
                   {launched && (
                     <span className="font-mono-hud text-[11px] tracking-[0.14em] text-[#3CE8FF]">
-                      MAIL DRAFT OPENED ✓
+                      {t.contact.draftOpened}
                     </span>
                   )}
                 </div>

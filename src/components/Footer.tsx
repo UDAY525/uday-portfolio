@@ -2,9 +2,14 @@ import { ArrowUp } from 'lucide-react'
 import { PROFILE } from '../data/portfolio'
 import { ChamferButton } from './Chamfer'
 import { jumpToTopCleanly } from '../utils/scrollGuard'
+import { useLanguage } from '../i18n/LanguageContext'
+import { ambientAudio } from '../utils/ambientAudio'
 
 export function Footer() {
+  const { t } = useLanguage()
+
   const scrollToTop = () => {
+    ambientAudio.play('nav')
     jumpToTopCleanly()
   }
 
@@ -16,7 +21,7 @@ export function Footer() {
             {PROFILE.fullName.toUpperCase()}
           </div>
           <div className="font-mono-hud mt-1 text-[10px] tracking-[0.18em] text-[#6E7A90]">
-            ENGINEERED WITH REACT · TYPESCRIPT · TAILWIND · FRAMER MOTION
+            {t.footer.builtWith}
           </div>
         </div>
 
@@ -27,7 +32,7 @@ export function Footer() {
           className="group"
           innerClassName="font-mono-hud gap-2 px-4 py-2 text-[10px] font-semibold tracking-[0.2em] text-[#CBD5E1] group-hover:text-[#F2B749]"
         >
-          BACK TO TOP
+          {t.footer.backToTop}
           <ArrowUp className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5" />
         </ChamferButton>
       </div>

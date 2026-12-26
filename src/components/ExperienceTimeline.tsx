@@ -4,6 +4,8 @@ import { MapPin, Calendar, ChevronRight } from 'lucide-react'
 import { EXPERIENCES } from '../data/portfolio'
 import { ArmorCard } from './ArmorCard'
 import { ChamferPill } from './Chamfer'
+import { useLanguage } from '../i18n/LanguageContext'
+import { CARD_TRANSLATIONS } from '../i18n/cardTranslations'
 
 const NODE_STYLE = {
   crimson: {
@@ -30,6 +32,8 @@ const NODE_STYLE = {
 }
 
 export function ExperienceTimeline() {
+  const { t, lang } = useLanguage()
+  const expCopyMap = CARD_TRANSLATIONS[lang]?.experience
   const sectionRef = useRef<HTMLDivElement>(null)
   const timelineRef = useRef<HTMLDivElement>(null)
 
@@ -76,16 +80,16 @@ export function ExperienceTimeline() {
           className="mb-16 flex flex-col items-start md:mb-24 md:items-center md:text-center"
         >
           <ChamferPill tone="crimson" innerClassName="text-[#FF6B81]">
-            02 // EXPERIENCE TIMELINE
+            {t.experience.badge}
           </ChamferPill>
           <h2 className="font-display mt-5 text-4xl font-bold tracking-[0.04em] text-white uppercase sm:text-5xl md:text-6xl">
-            Mission{' '}
+            {t.experience.titleA}{' '}
             <span className="bg-gradient-to-r from-[#F2B749] via-[#E11D38] to-[#3CE8FF] bg-clip-text text-transparent">
-              Flight Log
+              {t.experience.titleB}
             </span>
           </h2>
           <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#9AA5B8] sm:text-base">
-            From foundational computer science at NIT Silchar to stabilizing flagship global e-commerce platforms under high-concurrency flash sales.
+            {t.experience.subtitle}
           </p>
         </motion.div>
 
@@ -105,6 +109,12 @@ export function ExperienceTimeline() {
             {EXPERIENCES.map((exp, idx) => {
               const isLeft = idx % 2 === 0
               const style = NODE_STYLE[exp.accent]
+              const local = expCopyMap?.[exp.id]
+              const role = local?.role || exp.role
+              const period = local?.period || exp.period
+              const badge = local?.badge || exp.badge
+              const summary = local?.summary || exp.summary
+              const highlights = local?.highlights || exp.highlights
 
               return (
                 <motion.div
@@ -156,7 +166,7 @@ export function ExperienceTimeline() {
                             tone={style.pillTone}
                             innerClassName={`px-3 py-0.5 text-[10px] font-semibold tracking-[0.16em] ${style.text}`}
                           >
-                            {exp.badge}
+                            {badge}
                           </ChamferPill>
                         </div>
 
@@ -164,13 +174,13 @@ export function ExperienceTimeline() {
                           {exp.company}
                         </h3>
                         <div className={`font-display mt-1 text-sm font-semibold tracking-[0.04em] sm:text-base ${style.text}`}>
-                          {exp.role}
+                          {role}
                         </div>
 
                         <div className="font-mono-hud mt-3 flex flex-wrap items-center gap-4 text-[11px] text-[#9AA5B8]">
                           <span className="inline-flex items-center gap-1.5">
                             <Calendar className="h-3.5 w-3.5 text-[#F2B749]" />
-                            {exp.period}
+                            {period}
                           </span>
                           <span className="inline-flex items-center gap-1.5">
                             <MapPin className="h-3.5 w-3.5 text-[#3CE8FF]" />
@@ -179,11 +189,11 @@ export function ExperienceTimeline() {
                         </div>
 
                         <p className="mt-4 text-sm leading-relaxed text-[#CBD5E1]/90">
-                          {exp.summary}
+                          {summary}
                         </p>
 
                         <ul className="mt-4 space-y-2.5 border-t border-white/8 pt-4">
-                          {exp.highlights.map((item) => (
+                          {highlights.map((item) => (
                             <li
                               key={item}
                               className="flex items-start gap-2.5 text-[13px] leading-relaxed text-[#A9B4C7]"

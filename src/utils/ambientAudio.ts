@@ -1,203 +1,164 @@
 /**
- * Subtle, futuristic procedural ambient soundtrack powered by Web Audio API.
- * Zero external audio files, works offline, silky fade-in/fade-out, plus a
- * whisper-soft crystalline sub-pulse synced with the Iron Man snap.
+ * Zero-loop Robotic / Sci-Fi UI Sound Effects Synthesizer (Web Audio API).
+ * NO constant background sound — produces crisp, playful, distinct robotic
+ * one-shot sounds ONLY when the user clicks a CTA or interactive control.
  */
 
-class AmbientAudioEngine {
-  private ctx: AudioContext | null = null
-  private masterGain: GainNode | null = null
-  private running = false
-  private chimeTimer: number | null = null
-  private userMuted = false
-  private oscillators: OscillatorNode[] = []
+export type RobotSfxKind = 'confirm' | 'nav' | 'tab' | 'inspect' | 'toggle' | 'snap'
 
-  private ensureContext(): AudioContext | null {
+type Listener = (enabled: boolean) => void
+
+class RobotAudioEngine {
+  private ctx: AudioContext | null = null
+  private enabled = true
+  private listeners = new Set<Listener>()
+
+  public subscribe(listener: Listener): () => void {
+    this.listeners.add(listener)
+    listener(this.enabled)
+    return () => {
+      this.listeners.delete(listener)
+    }
+  }
+
+  private emit() {
+    for (const l of this.listeners) l(this.enabled)
+  }
+
+  private getCtx(): AudioContext | null {
     if (typeof window === 'undefined') return null
     if (!this.ctx) {
       const AudioCtx =
-        window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
       if (!AudioCtx) return null
       this.ctx = new AudioCtx()
+    }
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {})
     }
     return this.ctx
   }
 
-  public isPlaying(): boolean {
-    return this.running
-  }
-
-  public isUserMuted(): boolean {
-    return this.userMuted
-  }
-
-  public start(fromUserClick = false): boolean {
-    if (fromUserClick) this.userMuted = false
-    if (this.userMuted && !fromUserClick) return false
-
-    const ctx = this.ensureContext()
-    if (!ctx) return false
-
-    if (ctx.state === 'suspended') {
-      ctx.resume().catch(() => {})
-    }
-
-    if (this.running && this.masterGain) {
-      const now = ctx.currentTime
-      this.masterGain.gain.cancelScheduledValues(now)
-      this.masterGain.gain.setValueAtTime(this.masterGain.gain.value, now)
-      this.masterGain.gain.linearRampToValueAtTime(0.22, now + 0.9)
-      return true
-    }
-
-    const now = ctx.currentTime
-    const master = ctx.createGain()
-    master.gain.setValueAtTime(0.0001, now)
-    master.gain.linearRampToValueAtTime(0.22, now + 1.2)
-    master.connect(ctx.destination)
-    this.masterGain = master
-
-    // Warm sweeping low-pass filter for futuristic space-lab depth
-    const lpFilter = ctx.createBiquadFilter()
-    lpFilter.type = 'lowpass'
-    lpFilter.frequency.setValueAtTime(480, now)
-    lpFilter.Q.setValueAtTime(1.8, now)
-    lpFilter.connect(master)
-
-    // Slow LFO modulating filter cutoff for breathing ambient evolution
-    const lfo = ctx.createOscillator()
-    const lfoGain = ctx.createGain()
-    lfo.type = 'sine'
-    lfo.frequency.setValueAtTime(0.085, now) // ~12s smooth playful cycle
-    lfoGain.gain.setValueAtTime(280, now)
-    lfo.connect(lfoGain)
-    lfoGain.connect(lpFilter.frequency)
-    lfo.start(now)
-    this.oscillators.push(lfo)
-
-    // Ethereal D minor 9 / sus2 drone chord (deep futuristic cinema feel)
-    const voices: { freq: number; type: OscillatorType; gain: number; detune: number }[] = [
-      { freq: 73.42, type: 'sine', gain: 0.34, detune: -3 },     // D2 sub drone
-      { freq: 73.42, type: 'triangle', gain: 0.08, detune: 5 },  // D2 shimmer
-      { freq: 110.0, type: 'sine', gain: 0.2, detune: -4 },      // A2 fifth
-      { freq: 164.81, type: 'triangle', gain: 0.09, detune: 6 }, // E3 ninth
-      { freq: 174.61, type: 'sine', gain: 0.1, detune: -5 },     // F3 minor third
-      { freq: 261.63, type: 'sine', gain: 0.06, detune: 4 },     // C4 airy seventh
-    ]
-
-    for (const v of voices) {
-      const osc = ctx.createOscillator()
-      const g = ctx.createGain()
-      osc.type = v.type
-      osc.frequency.setValueAtTime(v.freq, now)
-      osc.detune.setValueAtTime(v.detune, now)
-      g.gain.setValueAtTime(v.gain, now)
-      osc.connect(g)
-      g.connect(lpFilter)
-      osc.start(now)
-      this.oscillators.push(osc)
-    }
-
-    // Playful crystalline harmonic pings every 4.5-8s
-    const chimeNotes = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5] // C5 D5 E5 G5 A5 C6
-    const scheduleChime = () => {
-      if (!this.running || !this.ctx || !this.masterGain) return
-      const delay = 4200 + Math.random() * 3800
-      this.chimeTimer = window.setTimeout(() => {
-        if (!this.running || !this.ctx || !this.masterGain) return
-        const t = this.ctx.currentTime
-        const osc = this.ctx.createOscillator()
-        const g = this.ctx.createGain()
-        osc.type = 'sine'
-        osc.frequency.setValueAtTime(chimeNotes[Math.floor(Math.random() * chimeNotes.length)], t)
-        g.gain.setValueAtTime(0.0001, t)
-        g.gain.exponentialRampToValueAtTime(0.095, t + 0.06)
-        g.gain.exponentialRampToValueAtTime(0.0001, t + 2.4)
-        osc.connect(g)
-        g.connect(this.masterGain)
-        osc.start(t)
-        osc.stop(t + 3.0)
-        scheduleChime()
-      }, delay)
-    }
-
-    this.running = true
-    scheduleChime()
-    return true
-  }
-
-  public mute(): void {
-    this.userMuted = true
-    if (this.chimeTimer) {
-      window.clearTimeout(this.chimeTimer)
-      this.chimeTimer = null
-    }
-    if (!this.ctx || !this.masterGain) {
-      this.running = false
-      return
-    }
-    const now = this.ctx.currentTime
-    this.masterGain.gain.cancelScheduledValues(now)
-    this.masterGain.gain.setValueAtTime(this.masterGain.gain.value, now)
-    this.masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.45)
-
-    // Cleanly stop oscillators after fade-out
-    const oldOsc = this.oscillators
-    this.oscillators = []
-    this.running = false
-    window.setTimeout(() => {
-      for (const o of oldOsc) {
-        try {
-          o.stop()
-          o.disconnect()
-        } catch {
-          // already stopped
-        }
-      }
-    }, 520)
+  public isEnabled(): boolean {
+    return this.enabled
   }
 
   public toggle(): boolean {
-    if (this.running) {
-      this.mute()
-      return false
-    }
-    return this.start(true)
+    this.enabled = !this.enabled
+    this.emit()
+    // Play a power-up / power-down chirp to confirm toggle
+    this.playRaw(this.enabled ? 'powerUp' : 'powerDown')
+    return this.enabled
   }
 
-  /** Soft crystalline sub-thump triggered when Tony snaps (only if audio is enabled) */
+  public play(kind: RobotSfxKind = 'confirm', stepIndex = 0): void {
+    if (!this.enabled) return
+    const ctx = this.getCtx()
+    if (!ctx) return
+    const t = ctx.currentTime
+
+    switch (kind) {
+      case 'confirm': {
+        // Playful dual-tone robotic servo chirp
+        this.tone(ctx, 'square', 440, 880, t, 0.065, 0.055, 1800)
+        this.tone(ctx, 'triangle', 660, 1180, t + 0.055, 0.11, 0.09, 2600)
+        break
+      }
+      case 'nav': {
+        // Sleek cyber detent blip
+        this.tone(ctx, 'triangle', 520, 740, t, 0.075, 0.08, 2200)
+        this.tone(ctx, 'sine', 1040, 1040, t + 0.035, 0.06, 0.045)
+        break
+      }
+      case 'tab': {
+        // Mechanical rising robotic scale step across tabs
+        const scale = [523.25, 587.33, 659.25, 783.99, 880.0]
+        const base = scale[Math.abs(stepIndex) % scale.length]
+        this.tone(ctx, 'square', base * 0.5, base, t, 0.05, 0.045, 1600)
+        this.tone(ctx, 'sine', base * 1.5, base * 2, t + 0.04, 0.075, 0.055)
+        break
+      }
+      case 'inspect': {
+        // Holographic droid chime cascade
+        this.tone(ctx, 'sine', 587.33, 587.33, t, 0.07, 0.06)
+        this.tone(ctx, 'triangle', 880.0, 932.33, t + 0.045, 0.08, 0.06, 2800)
+        this.tone(ctx, 'sine', 1318.5, 1396.9, t + 0.09, 0.13, 0.065)
+        break
+      }
+      case 'snap': {
+        // Expressive R2-style robotic wow-chirp for NEXT VIBE
+        this.tone(ctx, 'sawtooth', 320, 1240, t, 0.09, 0.045, 1900)
+        this.tone(ctx, 'triangle', 980, 620, t + 0.085, 0.08, 0.06, 2400)
+        this.tone(ctx, 'sine', 1240, 1760, t + 0.15, 0.11, 0.055)
+        break
+      }
+      case 'toggle': {
+        this.playRaw(this.enabled ? 'powerUp' : 'powerDown')
+        break
+      }
+    }
+  }
+
+  private playRaw(mode: 'powerUp' | 'powerDown'): void {
+    const ctx = this.getCtx()
+    if (!ctx) return
+    const t = ctx.currentTime
+    if (mode === 'powerUp') {
+      this.tone(ctx, 'triangle', 320, 960, t, 0.11, 0.07, 2400)
+      this.tone(ctx, 'sine', 960, 1440, t + 0.09, 0.09, 0.055)
+    } else {
+      this.tone(ctx, 'triangle', 760, 240, t, 0.12, 0.065, 1800)
+    }
+  }
+
+  private tone(
+    ctx: AudioContext,
+    type: OscillatorType,
+    startFreq: number,
+    endFreq: number,
+    startTime: number,
+    duration: number,
+    peakGain: number,
+    filterCutoff?: number,
+  ): void {
+    const osc = ctx.createOscillator()
+    const gain = ctx.createGain()
+    osc.type = type
+    osc.frequency.setValueAtTime(startFreq, startTime)
+    if (endFreq !== startFreq) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), startTime + duration)
+    }
+
+    gain.gain.setValueAtTime(0.0001, startTime)
+    gain.gain.linearRampToValueAtTime(peakGain, startTime + Math.min(0.012, duration * 0.25))
+    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration)
+
+    if (filterCutoff) {
+      const filter = ctx.createBiquadFilter()
+      filter.type = 'lowpass'
+      filter.frequency.setValueAtTime(filterCutoff, startTime)
+      osc.connect(filter)
+      filter.connect(gain)
+    } else {
+      osc.connect(gain)
+    }
+
+    gain.connect(ctx.destination)
+    osc.start(startTime)
+    osc.stop(startTime + duration + 0.02)
+  }
+
+  // Backward-compatible lightweight helpers
+  public activateFromCTA(playPulse = false, kind: RobotSfxKind = 'confirm', step = 0): boolean {
+    if (playPulse) this.play(kind, step)
+    else this.play('nav')
+    return this.enabled
+  }
+
   public playSnapPulse(): void {
-    if (!this.running || !this.ctx || !this.masterGain) return
-    const t = this.ctx.currentTime
-
-    // Soft resonant low sub drop
-    const sub = this.ctx.createOscillator()
-    const subG = this.ctx.createGain()
-    sub.type = 'sine'
-    sub.frequency.setValueAtTime(160, t)
-    sub.frequency.exponentialRampToValueAtTime(42, t + 0.28)
-    subG.gain.setValueAtTime(0.001, t)
-    subG.gain.linearRampToValueAtTime(0.38, t + 0.015)
-    subG.gain.exponentialRampToValueAtTime(0.0001, t + 0.45)
-    sub.connect(subG)
-    subG.connect(this.masterGain)
-    sub.start(t)
-    sub.stop(t + 0.5)
-
-    // Playful futuristic transition chirp
-    const hi = this.ctx.createOscillator()
-    const hiG = this.ctx.createGain()
-    hi.type = 'triangle'
-    hi.frequency.setValueAtTime(660, t)
-    hi.frequency.exponentialRampToValueAtTime(1320, t + 0.09)
-    hiG.gain.setValueAtTime(0.001, t)
-    hiG.gain.linearRampToValueAtTime(0.22, t + 0.01)
-    hiG.gain.exponentialRampToValueAtTime(0.0001, t + 0.22)
-    hi.connect(hiG)
-    hiG.connect(this.masterGain)
-    hi.start(t)
-    hi.stop(t + 0.18)
+    this.play('snap')
   }
 }
 
-export const ambientAudio = new AmbientAudioEngine()
+export const ambientAudio = new RobotAudioEngine()
